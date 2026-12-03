@@ -18,9 +18,9 @@ export const profile = {
   email: "bandillaaj9@gmail.com",
   phone: "+63 956 364 9802",
   phoneHref: "+639563649802",
-  github: "", // e.g. "https://github.com/your-username"
-  linkedin: "", // e.g. "https://www.linkedin.com/in/your-username"
-  resume: "", // e.g. "/resume.pdf"
+  github: "https://github.com/AjBandilla",
+  linkedin: "https://www.linkedin.com/in/ariel-john-bandilla-714b69310",
+  resume: "", // hidden for now
 };
 
 export const stats = [
