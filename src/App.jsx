@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import "./extras.css";
 import {
   profile,
   stats,
@@ -13,7 +14,6 @@ import {
   whyMe,
 } from "./data.js";
 
-// The live counters are a floating panel on the right edge (see FloatingStats).
 const NAV = [
   ["work", "Work"],
   ["services", "Services"],
@@ -80,7 +80,7 @@ function useManilaTime() {
 }
 
 // Counts this visit (once per browser session) and loads the live counters.
-// If the database isn't connected, `ready` stays false and the counters stay hidden.
+// Visits are always counted in the background, even while the panel is hidden.
 function useLiveStats() {
   const [live, setLive] = useState({ ready: false });
   useEffect(() => {
@@ -106,9 +106,26 @@ function useLiveStats() {
   return live;
 }
 
+// The counter panel is HIDDEN by default for visitors.
+// Open /?stats=1 once to show it in this browser session; /?stats=0 hides it again.
+function useShowStats() {
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    try {
+      const q = new URLSearchParams(window.location.search).get("stats");
+      if (q === "1") sessionStorage.setItem("aj-stats", "1");
+      if (q === "0") sessionStorage.removeItem("aj-stats");
+      setShow(sessionStorage.getItem("aj-stats") === "1");
+    } catch {
+      /* storage blocked: stay hidden */
+    }
+  }, []);
+  return show;
+}
+
 // ---------------------------------------------------------------
-// Hand-drawn doodles. Original SVG line art drawn for this site (no stock
-// icons or clip art). Purely decorative, so they are hidden from screen readers.
+// Hand-drawn doodles. Original SVG line art drawn for this site.
+// Purely decorative, so they are hidden from screen readers.
 // ---------------------------------------------------------------
 const rad = (d) => (d * Math.PI) / 180;
 const arc = (cx, cy, r, a0, a1) => {
@@ -116,7 +133,6 @@ const arc = (cx, cy, r, a0, a1) => {
     `${(cx + r * Math.cos(rad(a))).toFixed(1)} ${(cy + r * Math.sin(rad(a))).toFixed(1)}`;
   return `M${p(a0)} A${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${p(a1)}`;
 };
-// Fingerprint: arches on top, loops below, each ring with its own gap.
 const PRINT_RINGS = [
   [10, 188, 352],
   [18, 184, 356],
@@ -130,7 +146,6 @@ const PRINT_LOOPS = [
   [23, 8, 172],
   [31, 4, 176],
 ];
-// Gear: 8 teeth, slightly uneven so it looks drawn by hand.
 const GEAR = (() => {
   const n = 8;
   const pts = [];
@@ -249,14 +264,6 @@ function Doodle({ name, className = "" }) {
         "0 0 100 100",
         "d-bob",
       );
-    case "arrow":
-      return svg(
-        <>
-          <path d="M84 32 C60 40 34 34 12 14" />
-          <path d="M12 14 L25 13 M12 14 L16 27" />
-        </>,
-        "0 0 90 44",
-      );
     case "spark":
       return svg(
         <path
@@ -273,6 +280,15 @@ function Header() {
   const active = useActiveSection(SECTION_IDS);
   const time = useManilaTime();
   const [open, setOpen] = useState(false);
+
+  // Close the mobile menu with Escape.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
   return (
     <header className="header">
       <div className="container header-inner">
@@ -423,8 +439,8 @@ function Hero() {
       <div className="container hero-grid">
         <div>
           <p className="status mono">
-            <span className="led" /> Available for commission-based projects ·
-            Job offers are open
+            <span className="led" /> Open to full-time roles · Freelance
+            projects welcome
           </p>
           <h1>
             I build the software that keeps a{" "}
@@ -432,11 +448,11 @@ function Hero() {
           </h1>
           <p className="lead">{profile.tagline}</p>
           <div className="cta">
-            <a className="btn primary" href="#work">
-              See the systems
+            <a className="btn primary" href="#contact">
+              Hire me
             </a>
-            <a className="btn ghost" href="#contact">
-              Open a work order
+            <a className="btn ghost" href="#work">
+              See the systems
             </a>
             {profile.resume && (
               <a
@@ -448,9 +464,6 @@ function Hero() {
                 Resume
               </a>
             )}
-            <span className="doodle-note mono" aria-hidden="true">
-              <Doodle name="arrow" /> hire me!
-            </span>
           </div>
           <SocialLinks />
         </div>
@@ -512,6 +525,30 @@ function Work() {
             <h3>{p.name}</h3>
             <p className="hook">{p.hook}</p>
             <p className="muted">{p.desc}</p>
+            {p.shot && (
+              <img
+                className="shot"
+                src={p.shot}
+                alt={`${p.name} screenshot`}
+                loading="lazy"
+              />
+            )}
+            {p.case && (
+              <dl className="case">
+                <div>
+                  <dt className="mono">Goal</dt>
+                  <dd>{p.case.goal}</dd>
+                </div>
+                <div>
+                  <dt className="mono">Built</dt>
+                  <dd>{p.case.built}</dd>
+                </div>
+                <div>
+                  <dt className="mono">Outcome</dt>
+                  <dd>{p.case.outcome}</dd>
+                </div>
+              </dl>
+            )}
             <ul className="bullets">
               {p.points.map((pt) => (
                 <li key={pt}>{pt}</li>
@@ -679,17 +716,15 @@ function About() {
   );
 }
 
-// Floating side panel on the right edge. Open on wide screens, a slim tab
-// on narrower ones so it never covers the content. Click to expand/collapse.
+// Floating side panel on the right edge. Only rendered when useShowStats() is true
+// (visit /?stats=1). Starts collapsed as a slim tab; click to expand.
 function FloatingStats({ live }) {
-  const [open, setOpen] = useState(
-    () => typeof window !== "undefined" && window.innerWidth >= 1500,
-  );
+  const [open, setOpen] = useState(false);
   if (!live.ready) return null;
 
   const rows = [
     ["Visits", live.visits],
-    ["Projects", live.projects],
+    ["Messages", live.projects],
     ["Job offers", live.jobs],
   ];
 
@@ -764,25 +799,45 @@ function Contact() {
     }
   }
 
+  // Arrow keys move between the project types, like a real radio group.
+  function onTypeKey(e) {
+    const i = projectTypes.indexOf(type);
+    let next = i;
+    if (e.key === "ArrowRight" || e.key === "ArrowDown")
+      next = (i + 1) % projectTypes.length;
+    else if (e.key === "ArrowLeft" || e.key === "ArrowUp")
+      next = (i - 1 + projectTypes.length) % projectTypes.length;
+    else return;
+    e.preventDefault();
+    setType(projectTypes[next]);
+    e.currentTarget.querySelectorAll("button")[next]?.focus();
+  }
+
   return (
     <section id="contact" className="section contact">
       <div className="container reveal">
         <Doodle name="plane" className="section-doodle" />
-        <p className="kicker mono">06 / contact</p>
-        <h2 className="section-title">Open a work order</h2>
+        <p className="kicker mono">06 / contact · open a work order</p>
+        <h2 className="section-title">Let's work together</h2>
         <p className="lead">
           Hiring, or have something that needs building? Tell me what it is and
           I'll reply with questions or a quote.
         </p>
         <form className="order card" onSubmit={onSubmit}>
-          <p className="mono label">1 · What is it?</p>
-          <div className="types" role="radiogroup" aria-label="Project type">
+          <p className="mono label">1 · What's this about?</p>
+          <div
+            className="types"
+            role="radiogroup"
+            aria-label="Project type"
+            onKeyDown={onTypeKey}
+          >
             {projectTypes.map((t) => (
               <button
                 key={t}
                 type="button"
                 role="radio"
                 aria-checked={type === t}
+                tabIndex={type === t ? 0 : -1}
                 className={`type ${type === t ? "on" : ""}`}
                 onClick={() => setType(t)}
               >
@@ -827,7 +882,7 @@ function Contact() {
             value={form.message}
             onChange={set("message")}
             aria-label="Your message"
-            placeholder="e.g. We track attendance on paper and want fingerprint scanners connected to payroll."
+            placeholder="e.g. We're hiring a Laravel and React developer, or we track attendance on paper and want fingerprint scanners connected to payroll."
           />
 
           <input
@@ -846,13 +901,13 @@ function Contact() {
             type="submit"
             disabled={status === "sending"}
           >
-            {status === "sending" ? "Sending…" : "Send work order →"}
+            {status === "sending" ? "Sending…" : "Send message →"}
           </button>
 
           <div aria-live="polite">
             {status === "sent" && (
               <p className="notice ok" role="status">
-                Work order sent. I'll reply to your email soon.
+                Message sent. I'll reply to your email soon.
               </p>
             )}
             {status === "error" && (
@@ -886,10 +941,11 @@ function Contact() {
 export default function App() {
   useReveal();
   const live = useLiveStats();
+  const showStats = useShowStats();
   return (
     <>
       <Header />
-      <FloatingStats live={live} />
+      {showStats && <FloatingStats live={live} />}
       <main>
         <Hero />
         <div className="hazard" aria-hidden="true" />

@@ -1,0 +1,67 @@
+/* New styles only. Your existing stylesheet stays exactly as it is.
+   Imported at the top of App.jsx. */
+
+.shot {
+  display: block;
+  width: 100%;
+  margin-top: 16px;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+}
+
+.case {
+  margin-top: 16px;
+  padding-top: 14px;
+  display: grid;
+  gap: 10px;
+  border-top: 2px dashed var(--ink);
+}
+.case > div {
+  display: grid;
+  grid-template-columns: 76px 1fr;
+  gap: 10px;
+  font-size: 14.5px;
+}
+.case dt {
+  padding-top: 3px;
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.case dd {
+  margin: 0;
+}
+@media (max-width: 480px) {
+  .case > div {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+}
+
+/* Hero: keep the CTA above the fold */
+.hero {
+  padding: 48px 0 56px;
+}
+.status {
+  margin-bottom: 18px;
+}
+h1 {
+  font-size: clamp(2.3rem, 4.6vw, 3.8rem);
+  font-stretch: 100%;
+  line-height: 1.03;
+}
+.lead {
+  margin-top: 18px;
+}
+.cta {
+  margin-top: 24px;
+}
+.stats {
+  margin-top: 44px;
+}
+
+/* Keep the sticker from covering "3 flows · live" */
+.map-bar {
+  padding-right: 100px;
+}

@@ -9,6 +9,7 @@ import { redis } from "./_redis.js";
 
 const TYPES = ["Business system", "Website", "Web app", "Job offers"];
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const MAX_PER_HOUR = 5;
 
 // Strip line breaks so user input can't inject extra email headers.
 const oneLine = (s) =>
@@ -27,6 +28,26 @@ export default async function handler(req, res) {
 
   // Honeypot: bots fill the hidden field. Pretend success and send nothing.
   if (body.company) return res.status(200).json({ ok: true });
+
+  // Rate limit: max 5 messages per IP per hour (uses your Upstash Redis).
+  // If Redis is down or not connected, the form still works.
+  try {
+    const ip = String(req.headers["x-forwarded-for"] || "unknown")
+      .split(",")[0]
+      .trim();
+    const key = `rl:contact:${ip}`;
+    const out = await redis([
+      ["INCR", key],
+      ["EXPIRE", key, 3600, "NX"],
+    ]);
+    if (out && out[0] > MAX_PER_HOUR) {
+      return res
+        .status(429)
+        .json({ error: "Too many messages. Please try again later." });
+    }
+  } catch (err) {
+    console.error("Rate limit check failed", err);
+  }
 
   const name = oneLine(body.name).slice(0, 100);
   const email = oneLine(body.email).slice(0, 200);
@@ -57,7 +78,7 @@ export default async function handler(req, res) {
         from: "Portfolio <onboarding@resend.dev>",
         to: [to],
         reply_to: email,
-        subject: `Work order: ${type} from ${name}`,
+        subject: `New message (${type}) from ${name}`,
         text: `Type: ${type}\nName: ${name}\nEmail: ${email}\n\n${message}`,
       }),
     });

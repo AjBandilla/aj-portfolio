@@ -4,6 +4,8 @@
 //   To keep it generic, change it to "Manufacturing Company (name available on request)".
 // - github / linkedin / resume: leave as "" to hide the button, or fill in.
 //   For the resume, put resume.pdf inside the /public folder and use "/resume.pdf".
+// - shot: optional screenshot per project, e.g. "/shots/attendance.png" in /public.
+//   Blur names and personal data first. Leave "" to hide.
 // ---------------------------------------------------------------
 const EMPLOYER = "Telford Svc. Phils. Inc.";
 
@@ -33,7 +35,6 @@ export const about = [
   "I like work where software replaces something people do by hand again and again: a paper sign-in, a stock count, a report put together piece by piece. I finished my BS in Information Technology at Eastern Samar State University in 2024, and now I'm looking for a team to grow with, or a project I can own from first call to launch.",
 ];
 
-// What a client or employer gets. Edit freely.
 export const services = [
   {
     code: "S1",
@@ -74,11 +75,13 @@ export const process = [
   ["Handover", "Deployed, tested, and explained."],
 ];
 
+// Keep the exact string "Job offers": /api/contact.js uses it for the counters.
+// The first item is the default selection in the form.
 export const projectTypes = [
+  "Job offers",
   "Business system",
   "Website",
   "Web app",
-  "Job offers",
 ];
 
 export const skills = [
@@ -116,6 +119,8 @@ export const experience = [
 ];
 
 // Project names are generic on purpose. No company links, names, or screenshots.
+// `case` = the short Goal / Built / Outcome story shown on each card.
+// Add what each system replaced and real user numbers where you can.
 export const projects = [
   {
     id: "WO-01",
@@ -124,6 +129,13 @@ export const projects = [
     hook: "Operators clock in at the machine they run.",
     stack: ["Laravel", "React", "ZKTeco", "SecuGen"],
     desc: "Real-time attendance monitoring integrated with ZKTeco biometric fingerprint devices.",
+    shot: "",
+    case: {
+      goal: "Let production-line operators record attendance at the machine they run.",
+      built:
+        "Real-time attendance on ZKTeco devices, with SecuGen fingerprint scanners at workstations.",
+      outcome: "HR attendance reports reach Finance automatically for payroll.",
+    },
     points: [
       "SecuGen fingerprint scanners on production-line machines let operators record attendance right from their workstations.",
       "Automated HR attendance reports delivered to Finance for payroll processing.",
@@ -136,6 +148,12 @@ export const projects = [
     hook: "Every item accounted for, including the client's.",
     stack: ["Laravel", "React"],
     desc: "Inventory management portal for company stock, stored items, and client-consigned materials.",
+    shot: "",
+    case: {
+      goal: "Track company stock, stored items, and client-consigned materials in one place.",
+      built: "Employee supply requests plus consigned-item tracking.",
+      outcome: "The store department's reports go to clients automatically.",
+    },
     points: [
       "Employee request system for work-related supplies and materials, with tracking of client-consigned items.",
       "Automated reports generated and sent to clients from the store department.",
@@ -149,6 +167,14 @@ export const projects = [
     hook: "300+ applications a day, straight into the employee list.",
     stack: ["Laravel", "React"],
     desc: "Career and job-posting platform processing 300+ applications daily.",
+    shot: "",
+    case: {
+      goal: "Take in job applications online and move hires straight into HR.",
+      built:
+        "A careers and job-posting platform handling 300+ applications a day.",
+      outcome:
+        "Hired applicants sync automatically into the employee master list.",
+    },
     points: [
       "Hired applicants sync automatically into the employee master list on a local server.",
     ],
@@ -160,6 +186,14 @@ export const projects = [
     hook: "One master list, with insurance and reports built in.",
     stack: ["Laravel", "React"],
     desc: "HRIS for employee master list management with integrated Health Insurance and Life Insurance modules.",
+    shot: "",
+    case: {
+      goal: "Keep one master list of employees with insurance handled inside it.",
+      built:
+        "Employee master list with Health Insurance and Life Insurance modules.",
+      outcome:
+        "HR reports are generated and sent to the head office automatically.",
+    },
     points: [
       "Automated HR reports generated and sent to the company's head office.",
     ],
@@ -171,9 +205,14 @@ export const projects = [
     hook: "Appraisal results flow straight into payroll changes.",
     stack: ["Laravel", "React"], // check this matches what you used
     desc: "Performance appraisal system with an integrated payroll change notice.",
+    shot: "",
+    case: {
+      goal: "Make pay changes follow appraisal results.",
+      built: "Appraisals with an integrated payroll change notice.",
+      outcome: "Appraisal outcomes feed the payroll change notice directly.",
+    },
     points: [
       "Appraisal outcomes feed the payroll change notice, so pay updates follow the evaluation.",
-      // Add 1-2 real details here: who uses it, how many employees, what it replaced.
     ],
   },
 ];
