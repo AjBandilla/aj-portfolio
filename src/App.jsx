@@ -106,23 +106,6 @@ function useLiveStats() {
   return live;
 }
 
-// The counter panel is HIDDEN by default for visitors.
-// Open /?stats=1 once to show it in this browser session; /?stats=0 hides it again.
-function useShowStats() {
-  const [show, setShow] = useState(false);
-  useEffect(() => {
-    try {
-      const q = new URLSearchParams(window.location.search).get("stats");
-      if (q === "1") sessionStorage.setItem("aj-stats", "1");
-      if (q === "0") sessionStorage.removeItem("aj-stats");
-      setShow(sessionStorage.getItem("aj-stats") === "1");
-    } catch {
-      /* storage blocked: stay hidden */
-    }
-  }, []);
-  return show;
-}
-
 // ---------------------------------------------------------------
 // Hand-drawn doodles. Original SVG line art drawn for this site.
 // Purely decorative, so they are hidden from screen readers.
@@ -716,8 +699,7 @@ function About() {
   );
 }
 
-// Floating side panel on the right edge. Only rendered when useShowStats() is true
-// (visit /?stats=1). Starts collapsed as a slim tab; click to expand.
+// Floating side panel on the right edge. Starts collapsed as a slim tab; click to expand.
 function FloatingStats({ live }) {
   const [open, setOpen] = useState(false);
   if (!live.ready) return null;
@@ -941,11 +923,10 @@ function Contact() {
 export default function App() {
   useReveal();
   const live = useLiveStats();
-  const showStats = useShowStats();
   return (
     <>
       <Header />
-      {showStats && <FloatingStats live={live} />}
+      <FloatingStats live={live} />
       <main>
         <Hero />
         <div className="hazard" aria-hidden="true" />

@@ -20,7 +20,7 @@ export const profile = {
   phoneHref: "+639563649802",
   github: "https://github.com/AjBandilla",
   linkedin: "https://www.linkedin.com/in/ariel-john-bandilla-714b69310",
-  resume: "", // hidden for now
+  resume: "", // e.g. "/resume.pdf"
 };
 
 export const stats = [
